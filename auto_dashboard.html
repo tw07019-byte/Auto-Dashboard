@@ -7,149 +7,84 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@300;400;500&display=swap');
-
   :root {
-    --bg: #0d0f12;
-    --bg2: #13161b;
-    --bg3: #1a1e25;
-    --border: rgba(255,255,255,0.07);
-    --border2: rgba(255,255,255,0.13);
-    --text: #e8eaf0;
-    --text2: #7a8090;
-    --text3: #4a5060;
-    --accent: #4a9eff;
-    --up: #3ecf8e;
-    --dn: #f87171;
-    --up-dim: rgba(62,207,142,0.15);
-    --dn-dim: rgba(248,113,113,0.15);
-    --mono: 'IBM Plex Mono', monospace;
-    --sans: 'IBM Plex Sans KR', sans-serif;
+    --bg:#0d0f12; --bg2:#13161b; --bg3:#1a1e25;
+    --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+    --text:#e8eaf0; --text2:#7a8090; --text3:#4a5060;
+    --accent:#4a9eff; --up:#3ecf8e; --dn:#f87171;
+    --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans KR',sans-serif;
   }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;line-height:1.5;min-height:100vh;}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; line-height: 1.5; min-height: 100vh; }
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:100;}
+  .logo{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:0.12em;}
+  .header-meta{font-family:var(--mono);font-size:11px;color:var(--text3);}
+  #update-date{color:var(--text2);}
 
-  /* ── Header ── */
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 18px 28px; border-bottom: 1px solid var(--border);
-    background: var(--bg2); position: sticky; top: 0; z-index: 100;
-  }
-  .logo { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
-  .header-meta { font-family: var(--mono); font-size: 11px; color: var(--text3); }
-  #update-date { color: var(--text2); }
+  .container{max-width:1280px;margin:0 auto;padding:20px 28px;}
 
-  /* ── Layout ── */
-  .container { max-width: 1280px; margin: 0 auto; padding: 24px 28px; }
+  /* ── 대분류 탭 ── */
+  .sector-bar{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--border);}
+  .sector-btn{font-family:var(--mono);font-size:12px;padding:10px 24px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text3);cursor:pointer;letter-spacing:0.06em;margin-bottom:-1px;transition:all 0.15s;}
+  .sector-btn:hover{color:var(--text2);}
+  .sector-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
 
-  /* ── Section title ── */
-  .sec-title {
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em;
-    color: var(--text3); text-transform: uppercase; margin-bottom: 12px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .sec-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  /* ── 국가 필터 ── */
+  .filter-bar{display:flex;gap:4px;margin-bottom:20px;flex-wrap:wrap;}
+  .filter-btn{font-family:var(--mono);font-size:11px;padding:5px 14px;border:1px solid var(--border2);border-radius:3px;background:transparent;color:var(--text2);cursor:pointer;transition:all 0.15s;letter-spacing:0.05em;}
+  .filter-btn:hover{border-color:var(--accent);color:var(--text);}
+  .filter-btn.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:500;}
 
-  /* ── Filter tabs ── */
-  .filter-bar { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
-  .filter-btn {
-    font-family: var(--mono); font-size: 11px; padding: 5px 14px;
-    border: 1px solid var(--border2); border-radius: 3px;
-    background: transparent; color: var(--text2); cursor: pointer;
-    transition: all 0.15s; letter-spacing: 0.05em;
-  }
-  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
-  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 500; }
+  .sec-title{font-family:var(--mono);font-size:10px;letter-spacing:0.15em;color:var(--text3);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+  .sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
 
-  /* ── Cards ── */
-  .card {
-    background: var(--bg2); border: 1px solid var(--border);
-    border-radius: 6px; padding: 20px 22px; margin-bottom: 16px;
-  }
-  .card-title { font-family: var(--mono); font-size: 11px; color: var(--text3); margin-bottom: 16px; letter-spacing: 0.08em; }
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:20px 22px;margin-bottom:16px;}
+  .card-title{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:16px;letter-spacing:0.08em;}
 
-  /* ── Heatmap ── */
-  .hm-wrap { overflow-x: auto; }
-  .hm-table { width: 100%; border-collapse: separate; border-spacing: 2px; }
-  .hm-table th {
-    font-family: var(--mono); font-size: 10px; color: var(--text3);
-    font-weight: 400; text-align: center; padding: 0 4px 8px;
-    letter-spacing: 0.06em;
-  }
-  .hm-table th.name-col { text-align: left; width: 130px; }
-  .hm-table td.name-cell {
-    font-size: 12px; color: var(--text2); padding: 0 6px 0 0;
-    white-space: nowrap; vertical-align: middle;
-  }
-  .hm-cell {
-    height: 30px; border-radius: 3px; text-align: center;
-    font-family: var(--mono); font-size: 11px; font-weight: 500;
-    vertical-align: middle; min-width: 60px;
-  }
-  .group-header td {
-    font-family: var(--mono); font-size: 10px; color: var(--accent);
-    padding: 14px 0 4px; letter-spacing: 0.1em;
-  }
+  /* ── 히트맵 ── */
+  .hm-wrap{overflow-x:auto;}
+  .hm-table{width:100%;border-collapse:separate;border-spacing:2px;}
+  .hm-table th{font-family:var(--mono);font-size:10px;color:var(--text3);font-weight:400;text-align:center;padding:0 4px 8px;letter-spacing:0.06em;}
+  .hm-table th.name-col{text-align:left;width:130px;}
+  .hm-table td.name-cell{font-size:12px;color:var(--text2);padding:0 6px 0 0;white-space:nowrap;vertical-align:middle;}
+  .hm-cell{height:28px;border-radius:3px;text-align:center;font-family:var(--mono);font-size:11px;font-weight:500;vertical-align:middle;min-width:58px;}
+  .group-header td{font-family:var(--mono);font-size:10px;color:var(--accent);padding:12px 0 4px;letter-spacing:0.1em;}
 
-  /* ── Period selector ── */
-  .period-bar { display: flex; gap: 4px; margin-bottom: 16px; }
-  .period-btn {
-    font-family: var(--mono); font-size: 11px; padding: 4px 12px;
-    border: 1px solid var(--border2); border-radius: 3px;
-    background: transparent; color: var(--text2); cursor: pointer;
-    transition: all 0.15s;
-  }
-  .period-btn.active { border-color: var(--up); color: var(--up); }
+  /* ── 기간 선택 ── */
+  .period-bar{display:flex;gap:4px;margin-bottom:16px;}
+  .period-btn{font-family:var(--mono);font-size:11px;padding:4px 12px;border:1px solid var(--border2);border-radius:3px;background:transparent;color:var(--text2);cursor:pointer;transition:all 0.15s;}
+  .period-btn.active{border-color:var(--up);color:var(--up);}
 
-  /* ── Charts ── */
-  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
-  .chart-wrap { position: relative; }
+  .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:900px){.chart-grid{grid-template-columns:1fr;}}
 
-  /* ── News section ── */
-  .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-  .news-card {
-    background: var(--bg3); border: 1px solid var(--border);
-    border-radius: 5px; padding: 14px 16px; cursor: pointer;
-    transition: border-color 0.15s;
-  }
-  .news-card:hover { border-color: var(--border2); }
-  .news-tag {
-    font-family: var(--mono); font-size: 10px; color: var(--accent);
-    letter-spacing: 0.08em; margin-bottom: 6px;
-  }
-  .news-title { font-size: 12px; color: var(--text); line-height: 1.6; margin-bottom: 8px; }
-  .news-meta { font-family: var(--mono); font-size: 10px; color: var(--text3); }
-  .news-link { color: var(--accent); text-decoration: none; font-size: 11px; }
-  .news-link:hover { text-decoration: underline; }
+  /* ── 뉴스 ── */
+  .news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;}
+  .news-card{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:14px 16px;transition:border-color 0.15s;}
+  .news-card.has-link{cursor:pointer;}
+  .news-card.has-link:hover{border-color:var(--border2);}
+  .news-tag{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:0.08em;margin-bottom:6px;}
+  .news-title{font-size:12px;color:var(--text);line-height:1.6;}
+  .news-meta{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:8px;}
 
-  /* ── Stat summary bar ── */
-  .stat-bar { display: flex; gap: 24px; margin-bottom: 20px; flex-wrap: wrap; }
-  .stat-item { display: flex; flex-direction: column; gap: 3px; }
-  .stat-label { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.08em; }
-  .stat-value { font-family: var(--mono); font-size: 18px; font-weight: 500; }
-  .stat-value.up { color: var(--up); }
-  .stat-value.dn { color: var(--dn); }
+  /* ── 요약 통계 ── */
+  .stat-bar{display:flex;gap:24px;margin-bottom:20px;flex-wrap:wrap;}
+  .stat-item{display:flex;flex-direction:column;gap:3px;}
+  .stat-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.08em;}
+  .stat-value{font-family:var(--mono);font-size:18px;font-weight:500;}
+  .stat-value.up{color:var(--up);} .stat-value.dn{color:var(--dn);}
 
-  /* ── Edit mode ── */
-  .edit-area {
-    background: var(--bg3); border: 1px solid var(--border2); border-radius: 5px;
-    padding: 14px; font-family: var(--mono); font-size: 11px;
-    color: var(--text); width: 100%; height: 220px; resize: vertical;
-    line-height: 1.6; outline: none;
-  }
-  .edit-area:focus { border-color: var(--accent); }
-  .btn-primary {
-    font-family: var(--mono); font-size: 11px; padding: 7px 18px;
-    background: var(--accent); color: #000; border: none; border-radius: 3px;
-    cursor: pointer; letter-spacing: 0.05em; font-weight: 500; margin-top: 10px;
-  }
-  .btn-primary:hover { opacity: 0.88; }
-  .edit-hint { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 8px; line-height: 1.8; }
-  details summary { cursor: pointer; font-family: var(--mono); font-size: 11px; color: var(--text2); padding: 10px 0; letter-spacing: 0.05em; }
-  details summary:hover { color: var(--accent); }
-
-  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+  /* ── 편집 패널 ── */
+  .edit-area{background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:12px;font-family:var(--mono);font-size:11px;color:var(--text);width:100%;height:200px;resize:vertical;line-height:1.6;outline:none;}
+  .edit-area:focus{border-color:var(--accent);}
+  .btn-primary{font-family:var(--mono);font-size:11px;padding:7px 18px;background:var(--accent);color:#000;border:none;border-radius:3px;cursor:pointer;letter-spacing:0.05em;font-weight:500;margin-top:10px;}
+  .btn-primary:hover{opacity:0.88;}
+  .edit-hint{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:8px;line-height:1.9;}
+  details summary{cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--text2);padding:10px 0;letter-spacing:0.05em;}
+  details summary:hover{color:var(--accent);}
+  .divider{height:1px;background:var(--border);margin:24px 0;}
+  .mode-btn{font-family:var(--mono);font-size:11px;padding:4px 12px;background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:3px;cursor:pointer;letter-spacing:0.05em;}
 </style>
 </head>
 <body>
@@ -157,48 +92,44 @@
 <header>
   <div class="logo">GLOBAL AUTO · PEER GROUP MONITOR</div>
   <div style="display:flex;align-items:center;gap:16px;">
-    <button id="mode-toggle" style="font-family:var(--mono);font-size:11px;padding:4px 12px;background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:3px;cursor:pointer;letter-spacing:0.05em;"></button>
+    <button id="mode-toggle" class="mode-btn"></button>
     <div class="header-meta">기준일: <span id="update-date"></span></div>
   </div>
 </header>
 
 <div class="container">
 
-  <!-- ── STAT SUMMARY ── -->
-  <div class="stat-bar" id="stat-bar"></div>
-
-  <!-- ── FILTER ── -->
-  <div class="filter-bar">
-    <button class="filter-btn active" onclick="setGroup('all')">ALL</button>
-    <button class="filter-btn" onclick="setGroup('korea')">🇰🇷 한국</button>
-    <button class="filter-btn" onclick="setGroup('japan')">🇯🇵 일본</button>
-    <button class="filter-btn" onclick="setGroup('us')">🇺🇸 미국</button>
-    <button class="filter-btn" onclick="setGroup('eu')">🇪🇺 유럽</button>
-    <button class="filter-btn" onclick="setGroup('china')">🇨🇳 중국</button>
-    <button class="filter-btn" onclick="setGroup('india')">🇮🇳 인도</button>
+  <!-- ── 대분류 탭 ── -->
+  <div class="sector-bar">
+    <button class="sector-btn active" onclick="setSector('oem')">완성차 OEM</button>
+    <button class="sector-btn" onclick="setSector('parts')">부품·타이어</button>
   </div>
 
-  <!-- ── HEATMAP ── -->
+  <!-- ── 요약 통계 ── -->
+  <div class="stat-bar" id="stat-bar"></div>
+
+  <!-- ── 국가 필터 ── -->
+  <div class="filter-bar" id="filter-bar"></div>
+
+  <!-- ── 히트맵 ── -->
   <div class="sec-title">수익률 히트맵</div>
   <div class="card">
     <div class="card-title">D-1D / D-1W / D-1M / D-6M / D-1Y / YTD — 색상 강도 = 수익률 크기</div>
     <div class="hm-wrap">
       <table class="hm-table">
-        <thead>
-          <tr>
-            <th class="name-col"></th>
-            <th>시총($B)</th><th>P/E</th>
-            <th>1일</th><th>1주</th><th>1개월</th><th>6개월</th><th>1년</th><th>YTD</th>
-          </tr>
-        </thead>
+        <thead><tr>
+          <th class="name-col"></th>
+          <th>시총($B)</th><th>P/E</th>
+          <th>1일</th><th>1주</th><th>1개월</th><th>6개월</th><th>1년</th><th>YTD</th>
+        </tr></thead>
         <tbody id="hm-body"></tbody>
       </table>
     </div>
   </div>
 
-  <!-- ── CHARTS ── -->
+  <!-- ── 차트 ── -->
   <div class="sec-title">차트 분석</div>
-  <div class="period-bar" id="period-bar">
+  <div class="period-bar">
     <button class="period-btn active" onclick="setPeriod(0,'1일')">1일</button>
     <button class="period-btn" onclick="setPeriod(1,'1주')">1주</button>
     <button class="period-btn" onclick="setPeriod(2,'1개월')">1개월</button>
@@ -209,151 +140,235 @@
   <div class="chart-grid">
     <div class="card">
       <div class="card-title" id="bar-title">수익률 비교 (1일)</div>
-      <div class="chart-wrap" style="height:340px"><canvas id="barChart"></canvas></div>
+      <div style="position:relative;height:340px"><canvas id="barChart"></canvas></div>
     </div>
     <div class="card">
-      <div class="card-title">밸류에이션 맵 — x: P/E, y: YTD 수익률, 버블: 시총</div>
-      <div class="chart-wrap" style="height:340px"><canvas id="bubbleChart"></canvas></div>
+      <div class="card-title">밸류에이션 맵 — x: P/E, y: YTD, 버블: 시총</div>
+      <div style="position:relative;height:340px"><canvas id="bubbleChart"></canvas></div>
     </div>
   </div>
 
-  <!-- ── NEWS ── -->
+  <!-- ── 뉴스 ── -->
   <div class="sec-title">뉴스 클리핑</div>
   <div class="news-grid" id="news-grid"></div>
 
+  <!-- ── 편집 패널 ── -->
   <div id="editor-panel">
-  <div class="divider"></div>
-  <!-- ── DATA EDITOR ── -->
-  <details>
-    <summary>▸ 데이터 업데이트 (클릭하여 열기)</summary>
-    <div style="margin-top:12px">
-      <div class="card-title" style="margin-bottom:8px">종목 데이터 — 엑셀에서 복붙 (탭 구분)</div>
-      <textarea class="edit-area" id="data-input" placeholder="이름&#9;그룹&#9;시총&#9;P/E&#9;1일&#9;1주&#9;1개월&#9;6개월&#9;1년&#9;YTD
-현대차&#9;korea&#9;36.2&#9;6.8&#9;6.8&#9;8.6&#9;184.1&#9;290.2&#9;...&#9;143.8"></textarea>
-      <div class="edit-hint">
-        ※ 엑셀에서 복붙 방법: 열 순서 = 이름 / 그룹(korea·japan·us·eu·china·india) / 시총 / P/E / 1일 / 1주 / 1개월 / 6개월 / 1년 / YTD<br>
-        ※ 그룹코드: korea / japan / us / eu / china / india
-      </div>
-      <button class="btn-primary" onclick="applyPastedData()">적용</button>
+    <div class="divider"></div>
+    <details>
+      <summary>▸ 데이터 업데이트 (클릭하여 열기)</summary>
+      <div style="margin-top:12px">
+        <div class="card-title" style="margin-bottom:6px">종목 데이터 — 엑셀에서 복붙 (탭 구분)</div>
+        <select id="sector-select" style="font-family:var(--mono);font-size:11px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:3px;padding:5px 10px;margin-bottom:8px;">
+          <option value="oem">완성차 OEM</option>
+          <option value="parts">부품·타이어</option>
+        </select>
+        <textarea class="edit-area" id="data-input"
+          placeholder="이름&#9;그룹&#9;시총&#9;P/E&#9;1일&#9;1주&#9;1개월&#9;6개월&#9;1년&#9;YTD&#10;현대모비스&#9;korea_parts&#9;8.3&#9;9.8&#9;12.0&#9;14.6&#9;..."></textarea>
+        <div class="edit-hint">
+          ※ 열 순서: 이름 / 그룹코드 / 시총($B) / P/E / 1일% / 1주% / 1개월% / 6개월% / 1년% / YTD%<br>
+          ※ 완성차 그룹코드: korea / japan / us / eu / china / india<br>
+          ※ 부품 그룹코드: korea_parts / us_parts / japan_parts / eu_parts / tire_kr / tire_global
+        </div>
+        <button class="btn-primary" onclick="applyPastedData()">적용</button>
 
-      <div style="margin-top:20px">
-        <div class="card-title" style="margin-bottom:8px">기준일 업데이트</div>
-        <input type="date" id="date-input" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:3px;padding:5px 10px;font-family:var(--mono);font-size:11px;">
-        <button class="btn-primary" style="margin-top:0;margin-left:8px" onclick="applyDate()">적용</button>
-      </div>
+        <div style="margin-top:20px">
+          <div class="card-title" style="margin-bottom:6px">기준일</div>
+          <input type="date" id="date-input" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:3px;padding:5px 10px;font-family:var(--mono);font-size:11px;">
+          <button class="btn-primary" style="margin-top:0;margin-left:8px" onclick="applyDate()">적용</button>
+        </div>
 
-      <div style="margin-top:20px">
-        <div class="card-title" style="margin-bottom:8px">뉴스 클리핑</div>
-        <textarea class="edit-area" id="news-input" style="height:160px" placeholder="태그&#9;제목&#9;날짜&#9;URL
-현대차&#9;현대차, 2분기 영업이익 전망치 상향&#9;2025-06-01&#9;https://...
-BYD&#9;BYD 5월 판매량 역대 최고&#9;2025-06-01&#9;https://..."></textarea>
-        <button class="btn-primary" onclick="applyNews()">뉴스 적용</button>
+        <div style="margin-top:20px">
+          <div class="card-title" style="margin-bottom:6px">뉴스 클리핑</div>
+          <textarea class="edit-area" id="news-input" style="height:140px"
+            placeholder="태그&#9;제목&#9;날짜&#9;URL&#10;현대모비스&#9;현대모비스 2Q 실적 전망 상향&#9;2025-06-01&#9;https://..."></textarea>
+          <button class="btn-primary" onclick="applyNews()">뉴스 적용</button>
+        </div>
       </div>
-    </div>
-  </details>
-  </div><!-- /editor-panel -->
+    </details>
+  </div>
 
-</div>
+</div><!-- /container -->
 
 <script>
 // ══════════════════════════════════════════
-// ① 기본 데이터 (매일 이 부분만 교체)
+// ① 데이터
 // ══════════════════════════════════════════
-let DATA = [
-  { name:'현대차',   group:'korea', mkt:36.2,  pe:6.8,  ret:[6.8,  8.6,  184.1, 290.2, null, 143.8] },
-  { name:'기아',     group:'korea', mkt:11.5,  pe:3.0,  ret:[3.0,  0.8,  50.7,  89.3,  null, 38.9]  },
-  { name:'도요타',   group:'japan', mkt:454.4, pe:8.7,  ret:[0.4,  1.8,  1.4,   -1.3,  -9.4, -9.4]  },
-  { name:'혼다',     group:'japan', mkt:62.3,  pe:7.1,  ret:[-0.8, 3.7,  10.8,  -5.4,  -1.1, -5.4]  },
-  { name:'스즈키',   group:'japan', mkt:36.7,  pe:8.4,  ret:[2.8,  10.3, 12.6,  -18.8, -15.5,-15.5] },
-  { name:'스바루',   group:'japan', mkt:16.6,  pe:7.6,  ret:[0.0,  0.0,  11.0,  -29.0, -28.1,-28.1] },
-  { name:'닛산',     group:'japan', mkt:13.9,  pe:8.4,  ret:[-0.6, 9.5,  13.1,  5.8,   1.7,  1.7]   },
-  { name:'마쯔다',   group:'japan', mkt:6.9,   pe:6.3,  ret:[1.7,  7.7,  13.9,  0.8,   -5.8, -5.8]  },
-  { name:'테슬라',   group:'us',    mkt:2466.9,pe:179.1,ret:[-1.4, 4.3,  14.2,  1.3,   25.8, -3.1]  },
-  { name:'GM',       group:'us',    mkt:113.1, pe:6.0,  ret:[-1.3, 7.8,  8.3,   13.2,  67.8, 2.4]   },
-  { name:'포드',     group:'us',    mkt:104.7, pe:9.5,  ret:[4.7,  27.6, 44.4,  31.3,  68.0, 32.9]  },
-  { name:'페라리',   group:'eu',    mkt:90.5,  pe:27.8, ret:[0.5,  -2.1, 0.6,   -12.6, -29.9,-7.4]  },
-  { name:'메르세데스',group:'eu',   mkt:87.9,  pe:7.0,  ret:[-0.9, 4.0,  5.0,   -10.4, -0.9, -13.5] },
-  { name:'BMW',      group:'eu',    mkt:81.0,  pe:5.6,  ret:[-1.1, 0.7,  -1.4,  -14.8, -4.6, -19.6] },
-  { name:'폭스바겐', group:'eu',    mkt:81.7,  pe:4.1,  ret:[1.4,  2.6,  5.5,   -5.8,  -3.7, -11.2] },
-  { name:'볼보',     group:'eu',    mkt:107.7, pe:13.2, ret:[0.6,  2.9,  12.1,  16.4,  11.3, 11.3]  },
-  { name:'BYD',      group:'china', mkt:181.1, pe:13.9, ret:[1.1,  0.8,  -10.9, -6.8,  -30.3,-4.2]  },
-  { name:'리오토',   group:'china', mkt:23.9,  pe:21.4, ret:[-4.3, -7.1, -14.4, -17.7, -10.8,-10.8] },
-  { name:'지리',     group:'china', mkt:39.0,  pe:6.8,  ret:[-3.3, -3.3, -17.8, 10.3,  5.1,  5.1]   },
-  { name:'샤오펑',   group:'china', mkt:23.5,  pe:45.7, ret:[-3.8, 5.4,  4.7,   -23.4, -19.5,-19.5] },
-  { name:'현대차인도',group:'india', mkt:24.8,  pe:22.4, ret:[0.5,  4.3,  5.9,   -19.7, 4.2,  -16.3] },
-  { name:'마루티스즈키',group:'india',mkt:65.5, pe:21.3, ret:[0.8,  1.8,  -9.1,  -18.5, -5.8, -21.4] },
-  { name:'타타',     group:'india', mkt:23.0,  pe:10.1, ret:[-1.8, -9.0, 15.3,  8.3,   -9.6, 7.2]   },
-  { name:'마힌드라', group:'india', mkt:60.1,  pe:19.8, ret:[-2.4, -1.7, 15.6,  -18.6, 12.3, -16.3] },
-];
+
+// ret 순서: [1일, 1주, 1개월, 6개월, 1년, YTD]
+
+const DB = {
+  oem: [
+    // 한국 완성차
+    { name:'현대차',      group:'korea', mkt:36.2,   pe:6.8,   ret:[6.8,  8.6,  184.1, 290.2, null,  143.8] },
+    { name:'기아',        group:'korea', mkt:11.5,   pe:3.0,   ret:[3.0,  0.8,  50.7,  89.3,  null,  38.9]  },
+    // 일본 완성차
+    { name:'도요타',      group:'japan', mkt:454.4,  pe:8.7,   ret:[0.4,  1.8,  1.4,   -1.3,  -9.4,  -9.4]  },
+    { name:'혼다',        group:'japan', mkt:62.3,   pe:7.1,   ret:[-0.8, 3.7,  10.8,  -5.4,  -1.1,  -5.4]  },
+    { name:'스즈키',      group:'japan', mkt:36.7,   pe:8.4,   ret:[2.8,  10.3, 12.6,  -18.8, -15.5, -15.5] },
+    { name:'스바루',      group:'japan', mkt:16.6,   pe:7.6,   ret:[0.0,  0.0,  11.0,  -29.0, -28.1, -28.1] },
+    { name:'닛산',        group:'japan', mkt:13.9,   pe:8.4,   ret:[-0.6, 9.5,  13.1,  5.8,   1.7,   1.7]   },
+    { name:'마쯔다',      group:'japan', mkt:6.9,    pe:6.3,   ret:[1.7,  7.7,  13.9,  0.8,   -5.8,  -5.8]  },
+    // 미국 완성차
+    { name:'테슬라',      group:'us',    mkt:2466.9, pe:179.1, ret:[-1.4, 4.3,  14.2,  1.3,   25.8,  -3.1]  },
+    { name:'GM',          group:'us',    mkt:113.1,  pe:6.0,   ret:[-1.3, 7.8,  8.3,   13.2,  67.8,  2.4]   },
+    { name:'포드',        group:'us',    mkt:104.7,  pe:9.5,   ret:[4.7,  27.6, 44.4,  31.3,  68.0,  32.9]  },
+    // 유럽 완성차
+    { name:'페라리',      group:'eu',    mkt:90.5,   pe:27.8,  ret:[0.5,  -2.1, 0.6,   -12.6, -29.9, -7.4]  },
+    { name:'메르세데스',  group:'eu',    mkt:87.9,   pe:7.0,   ret:[-0.9, 4.0,  5.0,   -10.4, -0.9,  -13.5] },
+    { name:'BMW',         group:'eu',    mkt:81.0,   pe:5.6,   ret:[-1.1, 0.7,  -1.4,  -14.8, -4.6,  -19.6] },
+    { name:'폭스바겐',    group:'eu',    mkt:81.7,   pe:4.1,   ret:[1.4,  2.6,  5.5,   -5.8,  -3.7,  -11.2] },
+    { name:'볼보',        group:'eu',    mkt:107.7,  pe:13.2,  ret:[0.6,  2.9,  12.1,  16.4,  11.3,  11.3]  },
+    // 중국 완성차
+    { name:'BYD',         group:'china', mkt:181.1,  pe:13.9,  ret:[1.1,  0.8,  -10.9, -6.8,  -30.3, -4.2]  },
+    { name:'리오토',      group:'china', mkt:23.9,   pe:21.4,  ret:[-4.3, -7.1, -14.4, -17.7, -10.8, -10.8] },
+    { name:'지리',        group:'china', mkt:39.0,   pe:6.8,   ret:[-3.3, -3.3, -17.8, 10.3,  5.1,   5.1]   },
+    { name:'샤오펑',      group:'china', mkt:23.5,   pe:45.7,  ret:[-3.8, 5.4,  4.7,   -23.4, -19.5, -19.5] },
+    // 인도 완성차
+    { name:'현대차인도',  group:'india', mkt:24.8,   pe:22.4,  ret:[0.5,  4.3,  5.9,   -19.7, 4.2,   -16.3] },
+    { name:'마루티스즈키',group:'india', mkt:65.5,   pe:21.3,  ret:[0.8,  1.8,  -9.1,  -18.5, -5.8,  -21.4] },
+    { name:'타타',        group:'india', mkt:23.0,   pe:10.1,  ret:[-1.8, -9.0, 15.3,  8.3,   -9.6,  7.2]   },
+    { name:'마힌드라',    group:'india', mkt:60.1,   pe:19.8,  ret:[-2.4, -1.7, 15.6,  -18.6, 12.3,  -16.3] },
+  ],
+  parts: [
+    // 한국 부품
+    { name:'현대모비스',   group:'korea_parts', mkt:8.3,  pe:9.8,  ret:[12.0, 14.6, 80.7,  203.6, null,  105.9] },
+    { name:'한온시스템',   group:'korea_parts', mkt:5.8,  pe:21.6, ret:[10.4, 16.4, 33.1,  55.3,  null,  89.9]  },
+    { name:'HL만도',       group:'korea_parts', mkt:2.9,  pe:12.8, ret:[0.6,  2.8,  8.8,   21.3,  null,  5.8]   },
+    { name:'에스엘',       group:'korea_parts', mkt:3.5,  pe:8.3,  ret:[-0.7, 6.9,  19.4,  86.4,  null,  75.3]  },
+    { name:'현대위아',     group:'korea_parts', mkt:2.5,  pe:11.4, ret:[3.1,  0.8,  10.0,  52.7,  null,  20.2]  },
+    { name:'S&T모티브',    group:'korea_parts', mkt:0.8,  pe:7.7,  ret:[-2.9, -9.7, -14.6, -2.3,  null,  -13.3] },
+    { name:'명신산업',     group:'korea_parts', mkt:0.5,  pe:5.2,  ret:[-3.9, -9.6, -22.5, 13.8,  null,  8.6]   },
+    { name:'성우하이텍',   group:'korea_parts', mkt:0.4,  pe:5.2,  ret:[-1.5, -5.6, -16.8, 7.4,   null,  9.0]   },
+    // 미국 부품
+    { name:'앱티브(Aptiv)',      group:'us_parts', mkt:21.7, pe:9.8,  ret:[6.7,  21.6, 12.7,  3.4,   20.0,  5.4]   },
+    { name:'마그나(Magna)',       group:'us_parts', mkt:26.6, pe:8.5,  ret:[-2.1, 2.6,  1.7,   32.6,  78.5,  21.5]  },
+    { name:'보그워너(BorgWarner)',group:'us_parts', mkt:22.3, pe:12.3, ret:[0.7,  13.0, 21.6,  66.8,  117.0, 59.4]  },
+    { name:'오토리브(Autoliv)',   group:'us_parts', mkt:14.3, pe:10.4, ret:[-1.4, 5.7,  9.7,   7.7,   23.6,  7.1]   },
+    { name:'비스테온(Visteon)',   group:'us_parts', mkt:4.8,  pe:12.2, ret:[-0.7, 6.8,  8.5,   14.6,  10.1,  24.4]  },
+    // 일본 부품
+    { name:'덴소(Denso)',         group:'japan_parts', mkt:52.5, pe:9.7,  ret:[1.2,  4.0,  0.7,   -6.6,  -2.7,  -11.6] },
+    { name:'도요타자동직기',      group:'japan_parts', mkt:63.0, pe:20.9, ret:[0.1,  0.1,  17.8,  -6.2,  14.9,  14.9]  },
+    { name:'아이신정기(Aisin)',   group:'japan_parts', mkt:16.6, pe:8.8,  ret:[3.6,  4.1,  1.5,   -12.3, 31.0,  -17.5] },
+    { name:'도요타방직(Boshoku)', group:'japan_parts', mkt:4.1,  pe:7.2,  ret:[0.2,  1.9,  3.7,   -5.6,  11.1,  -8.9]  },
+    // 유럽 부품
+    { name:'콘티넨탈',    group:'eu_parts', mkt:24.8, pe:9.5,  ret:[-0.8, 6.2,  9.7,   9.8,   22.4,  4.0]   },
+    { name:'SFK AB',      group:'eu_parts', mkt:18.0, pe:13.1, ret:[-0.1, 1.4,  5.8,   -1.7,  15.2,  -1.2]  },
+    { name:'발레오(Valeo)',group:'eu_parts', mkt:5.7,  pe:7.8,  ret:[-0.4, 5.0,  24.4,  21.9,  43.3,  14.1]  },
+    // 한국 타이어
+    { name:'한국타이어',  group:'tire_kr',     mkt:8.3,  pe:5.5,  ret:[6.0,  8.1,  12.8,  11.1,  73.5,  14.6]  },
+    { name:'금호타이어',  group:'tire_kr',     mkt:1.4,  pe:3.5,  ret:[-1.1, -3.5, -19.2, -17.1, 5.7,   -19.8] },
+    { name:'넥센타이어',  group:'tire_kr',     mkt:0.6,  pe:4.0,  ret:[0.3,  -0.5, -11.6, -10.4, -42.3, -12.7] },
+    // 글로벌 타이어
+    { name:'브릿지스톤(Bridgestone)',group:'tire_global', mkt:43.4, pe:10.9, ret:[1.5,  3.9,  6.6,   -4.3,  10.8,  -2.0]  },
+    { name:'미쉐린',      group:'tire_global', mkt:38.1, pe:9.9,  ret:[0.0,  2.2,  11.9,  -6.8,  11.3,  11.3]  },
+    { name:'아폴로타이어',group:'tire_global', mkt:4.0,  pe:12.3, ret:[-1.3, 6.1,  -3.4,  -23.6, -16.2, -21.1] },
+    { name:'코쿠마고무',  group:'tire_global', mkt:17.3, pe:8.9,  ret:[3.9,  9.9,  16.8,  13.8,  98.7,  19.3]  },
+    { name:'스미토모고무', group:'tire_global', mkt:5.2,  pe:7.5,  ret:[2.3,  8.6,  3.0,   -4.8,  15.6,  -13.8] },
+    { name:'굿이어',      group:'tire_global', mkt:2.6,  pe:7.4,  ret:[-1.6, 3.9,  -13.8, -29.6, -46.5, -30.4] },
+    { name:'피렐리',      group:'tire_global', mkt:5.5,  pe:8.3,  ret:[3.7,  7.0,  0.0,   -10.3, 3.3,   -16.5] },
+  ]
+};
 
 let NEWS = [
-  { tag:'현대차', title:'현대차그룹, 2025년 전기차 판매 목표 상향 조정 검토', date:'2025-06-01', url:'#' },
-  { tag:'테슬라', title:'테슬라 로보택시 오스틴 출시 일정 확정… 6월 말 상업운행 시작', date:'2025-06-01', url:'#' },
-  { tag:'BYD',   title:'BYD 5월 신에너지차 판매 40만대 돌파, 전년比 +52%', date:'2025-06-01', url:'#' },
-  { tag:'포드',   title:'포드, F-150 Lightning 가격 추가 인하… 경쟁력 강화 행보', date:'2025-05-31', url:'#' },
-  { tag:'유럽',   title:'EU 중국산 전기차 추가관세 협상, 7월까지 잠정 연장 합의', date:'2025-05-31', url:'#' },
-  { tag:'일본',   title:'도요타·혼다 엔화 약세 수혜 축소… 2Q 환율 영향 제한적', date:'2025-05-30', url:'#' },
+  { tag:'현대차',    title:'현대차그룹, 2025년 전기차 판매 목표 상향 조정 검토', date:'2025-06-01', url:'#' },
+  { tag:'테슬라',    title:'테슬라 로보택시 오스틴 출시 일정 확정… 6월 말 상업운행 시작', date:'2025-06-01', url:'#' },
+  { tag:'BYD',      title:'BYD 5월 신에너지차 판매 40만대 돌파, 전년比 +52%', date:'2025-06-01', url:'#' },
+  { tag:'현대모비스',title:'현대모비스, 전동화 부품 수주잔고 역대 최고 경신', date:'2025-06-01', url:'#' },
+  { tag:'한국타이어',title:'한국타이어, 프리미엄 라인업 확대로 ASP 개선 지속', date:'2025-05-31', url:'#' },
+  { tag:'유럽',      title:'EU 중국산 전기차 추가관세 협상, 7월까지 잠정 연장 합의', date:'2025-05-31', url:'#' },
 ];
 
 // ══════════════════════════════════════════
 // ② 상태
 // ══════════════════════════════════════════
-let currentGroup = 'all';
+let currentSector = 'oem';   // 'oem' | 'parts'
+let currentGroup  = 'all';
 let currentPeriod = 0;
 let currentPeriodLabel = '1일';
 let barChart, bubbleChart;
 
-const GROUP_LABEL = { korea:'한국', japan:'일본', us:'미국', eu:'유럽', china:'중국', india:'인도' };
+// 섹터별 그룹 정의
+const SECTOR_GROUPS = {
+  oem:   ['all','korea','japan','us','eu','china','india'],
+  parts: ['all','korea_parts','us_parts','japan_parts','eu_parts','tire_kr','tire_global']
+};
+const GROUP_LABEL = {
+  all:'전체',
+  korea:'한국', japan:'일본', us:'미국', eu:'유럽', china:'중국', india:'인도',
+  korea_parts:'한국 부품', us_parts:'미국 부품', japan_parts:'일본 부품',
+  eu_parts:'유럽 부품', tire_kr:'한국 타이어', tire_global:'글로벌 타이어'
+};
+const GROUP_EMOJI = {
+  all:'🌐', korea:'🇰🇷', japan:'🇯🇵', us:'🇺🇸', eu:'🇪🇺', china:'🇨🇳', india:'🇮🇳',
+  korea_parts:'🇰🇷', us_parts:'🇺🇸', japan_parts:'🇯🇵', eu_parts:'🇪🇺',
+  tire_kr:'🇰🇷', tire_global:'🌐'
+};
 const GROUP_COLOR = {
   korea:'rgba(74,158,255,0.75)', japan:'rgba(130,100,220,0.75)',
-  us:'rgba(62,207,142,0.75)', eu:'rgba(240,170,50,0.75)',
-  china:'rgba(248,113,113,0.75)', india:'rgba(72,200,180,0.75)'
+  us:'rgba(62,207,142,0.75)',    eu:'rgba(240,170,50,0.75)',
+  china:'rgba(248,113,113,0.75)',india:'rgba(72,200,180,0.75)',
+  korea_parts:'rgba(74,158,255,0.75)', us_parts:'rgba(62,207,142,0.75)',
+  japan_parts:'rgba(130,100,220,0.75)',eu_parts:'rgba(240,170,50,0.75)',
+  tire_kr:'rgba(255,140,60,0.75)',     tire_global:'rgba(160,200,80,0.75)'
 };
 
+function getData() { return DB[currentSector]; }
+
 function filtered() {
-  if (currentGroup === 'all') return DATA;
-  return DATA.filter(d => d.group === currentGroup);
+  const data = getData();
+  if (currentGroup === 'all') return data;
+  return data.filter(d => d.group === currentGroup);
 }
 
 // ══════════════════════════════════════════
-// ③ 히트맵
+// ③ 필터 버튼 동적 렌더링
+// ══════════════════════════════════════════
+function renderFilterBar() {
+  const groups = SECTOR_GROUPS[currentSector];
+  document.getElementById('filter-bar').innerHTML = groups.map(g => `
+    <button class="filter-btn${g === currentGroup ? ' active' : ''}" onclick="setGroup('${g}')">
+      ${GROUP_EMOJI[g]} ${GROUP_LABEL[g]}
+    </button>`).join('');
+}
+
+// ══════════════════════════════════════════
+// ④ 히트맵
 // ══════════════════════════════════════════
 function cellColor(v) {
   if (v === null) return 'background:rgba(255,255,255,0.03);color:#3a4050;';
   if (v > 0) {
-    const i = Math.min(v / 25, 1);
-    const r = Math.round(20 + i*30), g = Math.round(100 + i*107), b = Math.round(60 + i*30);
-    const tc = i > 0.5 ? '#0a2a1a' : '#3ecf8e';
-    return `background:rgba(${r},${g},${b},${0.25 + i*0.6});color:${tc};`;
+    const i = Math.min(v/25,1);
+    const r=Math.round(20+i*30),g=Math.round(100+i*107),b=Math.round(60+i*30);
+    return `background:rgba(${r},${g},${b},${0.25+i*0.6});color:${i>0.5?'#0a2a1a':'#3ecf8e'};`;
   } else {
-    const i = Math.min(Math.abs(v) / 25, 1);
-    const r = Math.round(120 + i*128), g = Math.round(20 + i*20), b = Math.round(20 + i*20);
-    const tc = i > 0.5 ? '#2a0a0a' : '#f87171';
-    return `background:rgba(${r},${g},${b},${0.25 + i*0.6});color:${tc};`;
+    const i = Math.min(Math.abs(v)/25,1);
+    const r=Math.round(120+i*128),g=Math.round(20+i*20),b=Math.round(20+i*20);
+    return `background:rgba(${r},${g},${b},${0.25+i*0.6});color:${i>0.5?'#2a0a0a':'#f87171'};`;
   }
 }
 
 function renderHeatmap() {
   const data = filtered();
   const groups = currentGroup === 'all'
-    ? [...new Set(DATA.map(d => d.group))]
+    ? SECTOR_GROUPS[currentSector].filter(g => g !== 'all')
     : [currentGroup];
 
   let html = '';
   groups.forEach(grp => {
     const items = data.filter(d => d.group === grp);
     if (!items.length) return;
-    html += `<tr class="group-header"><td colspan="9">${GROUP_LABEL[grp] || grp}</td></tr>`;
+    html += `<tr class="group-header"><td colspan="9">${GROUP_EMOJI[grp]} ${GROUP_LABEL[grp]}</td></tr>`;
     items.forEach(d => {
-      const retCells = d.ret.map(v => {
-        const fmt = v === null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+      const cells = d.ret.map(v => {
+        const fmt = v===null ? '—' : (v>0?'+':'')+v.toFixed(1)+'%';
         return `<td class="hm-cell" style="${cellColor(v)}">${fmt}</td>`;
       }).join('');
       html += `<tr>
         <td class="name-cell">${d.name}</td>
         <td class="hm-cell" style="color:var(--text2);font-family:var(--mono)">${d.mkt.toFixed(1)}</td>
         <td class="hm-cell" style="color:var(--text2);font-family:var(--mono)">${d.pe.toFixed(1)}x</td>
-        ${retCells}
+        ${cells}
       </tr>`;
     });
   });
@@ -361,165 +376,134 @@ function renderHeatmap() {
 }
 
 // ══════════════════════════════════════════
-// ④ 막대 차트
+// ⑤ 막대 차트
 // ══════════════════════════════════════════
 function renderBar() {
-  const data = filtered()
-    .filter(d => d.ret[currentPeriod] !== null)
-    .sort((a,b) => b.ret[currentPeriod] - a.ret[currentPeriod]);
-
+  const data = filtered().filter(d=>d.ret[currentPeriod]!==null)
+    .sort((a,b)=>b.ret[currentPeriod]-a.ret[currentPeriod]);
   document.getElementById('bar-title').textContent = `수익률 비교 (${currentPeriodLabel}) — 높은 순`;
-
-  const labels = data.map(d => d.name);
-  const vals = data.map(d => +d.ret[currentPeriod].toFixed(1));
-  const colors = vals.map(v => v >= 0 ? 'rgba(62,207,142,0.75)' : 'rgba(248,113,113,0.75)');
-
-  const wrapH = Math.max(280, data.length * 34 + 60);
-  document.querySelector('#barChart').parentElement.style.height = wrapH + 'px';
-
+  const vals = data.map(d=>+d.ret[currentPeriod].toFixed(1));
+  const h = Math.max(280, data.length*34+60);
+  document.querySelector('#barChart').parentElement.style.height = h+'px';
   if (barChart) barChart.destroy();
-  barChart = new Chart(document.getElementById('barChart'), {
-    type: 'bar',
-    data: { labels, datasets: [{ data: vals, backgroundColor: colors, borderRadius: 3, borderSkipped: false }] },
-    options: {
-      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#7a8090', font: { family:'IBM Plex Mono', size:11 }, callback: v => v + '%' } },
-        y: { grid: { display: false }, ticks: { color: '#e8eaf0', font: { family:'IBM Plex Sans KR', size:11 } } }
+  barChart = new Chart(document.getElementById('barChart'),{
+    type:'bar',
+    data:{labels:data.map(d=>d.name),datasets:[{
+      data:vals,
+      backgroundColor:vals.map(v=>v>=0?'rgba(62,207,142,0.75)':'rgba(248,113,113,0.75)'),
+      borderRadius:3,borderSkipped:false
+    }]},
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#7a8090',font:{family:'IBM Plex Mono',size:11},callback:v=>v+'%'}},
+        y:{grid:{display:false},ticks:{color:'#e8eaf0',font:{family:'IBM Plex Sans KR',size:11}}}
       }
     }
   });
 }
 
 // ══════════════════════════════════════════
-// ⑤ 버블 차트
+// ⑥ 버블 차트
 // ══════════════════════════════════════════
 function renderBubble() {
   const byGroup = {};
-  filtered().filter(d => d.pe < 80).forEach(d => {
-    if (!byGroup[d.group]) byGroup[d.group] = [];
+  filtered().filter(d=>d.pe<100).forEach(d=>{
+    if(!byGroup[d.group]) byGroup[d.group]=[];
     byGroup[d.group].push(d);
   });
-
-  const datasets = Object.entries(byGroup).map(([grp, items]) => ({
-    label: GROUP_LABEL[grp] || grp,
-    data: items.map(d => ({
-      x: +d.pe.toFixed(1),
-      y: +(d.ret[5] || d.ret[4] || 0).toFixed(1),
-      r: Math.max(5, Math.min(28, Math.sqrt(d.mkt) * 1.3)),
-      name: d.name
-    })),
-    backgroundColor: GROUP_COLOR[grp] || 'rgba(200,200,200,0.6)',
+  const datasets = Object.entries(byGroup).map(([grp,items])=>({
+    label: GROUP_LABEL[grp]||grp,
+    data: items.map(d=>({x:+d.pe.toFixed(1),y:+(d.ret[5]??d.ret[4]??0).toFixed(1),r:Math.max(5,Math.min(28,Math.sqrt(d.mkt)*1.3)),name:d.name})),
+    backgroundColor: GROUP_COLOR[grp]||'rgba(200,200,200,0.6)'
   }));
-
   if (bubbleChart) bubbleChart.destroy();
-  bubbleChart = new Chart(document.getElementById('bubbleChart'), {
-    type: 'bubble',
-    data: { datasets },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: {
-        legend: { labels: { color: '#7a8090', font: { family:'IBM Plex Mono', size:11 }, boxWidth: 10, padding: 14 } },
-        tooltip: {
-          callbacks: {
-            label: ctx => {
-              const d = ctx.raw;
-              return `${d.name} | P/E: ${d.x}x | YTD: ${d.y}%`;
-            }
-          }
-        }
+  bubbleChart = new Chart(document.getElementById('bubbleChart'),{
+    type:'bubble',data:{datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{labels:{color:'#7a8090',font:{family:'IBM Plex Mono',size:11},boxWidth:10,padding:12}},
+        tooltip:{callbacks:{label:ctx=>`${ctx.raw.name} | P/E:${ctx.raw.x}x | YTD:${ctx.raw.y}%`}}
       },
-      scales: {
-        x: { title: { display: true, text: 'P/E (x)', color:'#4a5060', font:{family:'IBM Plex Mono',size:11} }, grid: { color:'rgba(255,255,255,0.05)' }, ticks: { color:'#7a8090', font:{family:'IBM Plex Mono',size:11} } },
-        y: { title: { display: true, text: 'YTD (%)', color:'#4a5060', font:{family:'IBM Plex Mono',size:11} }, grid: { color:'rgba(255,255,255,0.05)' }, ticks: { color:'#7a8090', font:{family:'IBM Plex Mono',size:11}, callback: v => v + '%' } }
+      scales:{
+        x:{title:{display:true,text:'P/E (x)',color:'#4a5060',font:{family:'IBM Plex Mono',size:11}},grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#7a8090',font:{family:'IBM Plex Mono',size:11}}},
+        y:{title:{display:true,text:'YTD (%)',color:'#4a5060',font:{family:'IBM Plex Mono',size:11}},grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#7a8090',font:{family:'IBM Plex Mono',size:11},callback:v=>v+'%'}}
       }
     }
   });
 }
 
 // ══════════════════════════════════════════
-// ⑥ 뉴스
+// ⑦ 뉴스
 // ══════════════════════════════════════════
 function renderNews() {
-  const src = currentGroup === 'all' ? NEWS : NEWS.filter(n => {
-    const grpItems = DATA.filter(d => d.group === currentGroup).map(d => d.name);
-    return grpItems.some(nm => n.tag.includes(nm) || nm.includes(n.tag))
-      || n.tag === (currentGroup === 'korea' ? '현대차' : '')
-      || true;
-  });
-  document.getElementById('news-grid').innerHTML = NEWS.map(n => {
-    const hasLink = n.url && n.url !== '#';
-    const cardStyle = hasLink ? 'cursor:pointer;' : 'cursor:default;';
-    const clickAttr = hasLink ? `onclick="window.open('${n.url}','_blank')"` : '';
-    const linkBadge = hasLink
-      ? `<span style="display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:10px;color:var(--accent);">링크 ↗</span>`
-      : '';
-    return `
-    <div class="news-card" style="${cardStyle}" ${clickAttr}>
+  document.getElementById('news-grid').innerHTML = NEWS.map(n=>{
+    const hasLink = n.url && n.url!=='#';
+    return `<div class="news-card${hasLink?' has-link':''}" ${hasLink?`onclick="window.open('${n.url}','_blank')"`:''}>
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
         <div class="news-tag">${n.tag}</div>
-        ${linkBadge}
+        ${hasLink?'<span style="font-family:var(--mono);font-size:10px;color:var(--accent);">링크 ↗</span>':''}
       </div>
       <div class="news-title">${n.title}</div>
-      <div class="news-meta" style="margin-top:8px">${n.date}</div>
+      <div class="news-meta">${n.date}</div>
     </div>`;
   }).join('');
 }
 
 // ══════════════════════════════════════════
-// ⑦ 요약 통계
+// ⑧ 요약 통계
 // ══════════════════════════════════════════
 function renderStats() {
   const data = filtered();
-  const vals = data.map(d => d.ret[currentPeriod]).filter(v => v !== null);
+  const vals = data.map(d=>d.ret[currentPeriod]).filter(v=>v!==null);
+  if (!vals.length) return;
   const avg = (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
-  const up = vals.filter(v=>v>0).length;
-  const dn = vals.filter(v=>v<0).length;
-  const best = data.reduce((a,b)=> (b.ret[currentPeriod]||0) > (a.ret[currentPeriod]||0) ? b : a);
-  const worst = data.reduce((a,b)=> (b.ret[currentPeriod]||0) < (a.ret[currentPeriod]||0) ? b : a);
+  const up = vals.filter(v=>v>0).length, dn = vals.filter(v=>v<0).length;
+  const best  = data.reduce((a,b)=>(b.ret[currentPeriod]??-999)>(a.ret[currentPeriod]??-999)?b:a);
+  const worst = data.reduce((a,b)=>(b.ret[currentPeriod]??999)<(a.ret[currentPeriod]??999)?b:a);
   document.getElementById('stat-bar').innerHTML = `
     <div class="stat-item"><div class="stat-label">평균 수익률 (${currentPeriodLabel})</div><div class="stat-value ${+avg>=0?'up':'dn'}">${+avg>=0?'+':''}${avg}%</div></div>
     <div class="stat-item"><div class="stat-label">상승 / 하락</div><div class="stat-value" style="color:var(--text)">${up}<span style="color:var(--text3)"> / </span>${dn}</div></div>
-    <div class="stat-item"><div class="stat-label">최고 수익률</div><div class="stat-value up">${best.name} ${best.ret[currentPeriod]>0?'+':''}${(best.ret[currentPeriod]||0).toFixed(1)}%</div></div>
-    <div class="stat-item"><div class="stat-label">최저 수익률</div><div class="stat-value dn">${worst.name} ${(worst.ret[currentPeriod]||0).toFixed(1)}%</div></div>
-  `;
+    <div class="stat-item"><div class="stat-label">최고 수익률</div><div class="stat-value up">${best.name} ${(best.ret[currentPeriod]>0?'+':'')}${(best.ret[currentPeriod]??0).toFixed(1)}%</div></div>
+    <div class="stat-item"><div class="stat-label">최저 수익률</div><div class="stat-value dn">${worst.name} ${(worst.ret[currentPeriod]??0).toFixed(1)}%</div></div>`;
 }
 
 // ══════════════════════════════════════════
-// ⑧ 이벤트 핸들러
+// ⑨ 이벤트 핸들러
 // ══════════════════════════════════════════
-function setGroup(g) {
-  currentGroup = g;
-  document.querySelectorAll('.filter-btn').forEach((b,i)=>{
-    b.classList.toggle('active', ['all','korea','japan','us','eu','china','india'][i]===g);
-  });
+function setSector(s) {
+  currentSector = s;
+  currentGroup = 'all';
+  document.querySelectorAll('.sector-btn').forEach((b,i)=>b.classList.toggle('active',['oem','parts'][i]===s));
+  renderFilterBar();
   renderAll();
 }
 
-function setPeriod(idx, label) {
-  currentPeriod = idx;
-  currentPeriodLabel = label;
-  document.querySelectorAll('.period-btn').forEach((b,i)=> b.classList.toggle('active', i===idx));
+function setGroup(g) {
+  currentGroup = g;
+  renderFilterBar();
+  renderAll();
+}
+
+function setPeriod(idx,label) {
+  currentPeriod = idx; currentPeriodLabel = label;
+  document.querySelectorAll('.period-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
   renderBar(); renderStats();
 }
 
 function applyPastedData() {
   const raw = document.getElementById('data-input').value.trim();
+  const sector = document.getElementById('sector-select').value;
   if (!raw) return;
-  const rows = raw.split('\n').filter(r=>r.trim());
-  const parsed = [];
-  rows.forEach(row => {
-    const cols = row.split('\t').map(c=>c.trim());
-    if (cols.length < 10) return;
-    parsed.push({
-      name: cols[0], group: cols[1],
-      mkt: parseFloat(cols[2]) || 0,
-      pe: parseFloat(cols[3]) || 0,
-      ret: [1,2,3,4,5,6,7,8,9].slice(0,6).map(i => cols[4+i-1] !== '' && cols[4+i-1] !== undefined ? parseFloat(cols[4+i-1]) : null)
-    });
-  });
-  if (parsed.length) { DATA = parsed; renderAll(); alert(`${parsed.length}개 종목 데이터 적용 완료`); }
+  const parsed = raw.split('\n').filter(r=>r.trim()).map(row=>{
+    const c = row.split('\t').map(x=>x.trim());
+    if (c.length < 10) return null;
+    return { name:c[0], group:c[1], mkt:parseFloat(c[2])||0, pe:parseFloat(c[3])||0,
+      ret:[4,5,6,7,8,9].map(i=>c[i]!==''&&c[i]!==undefined?parseFloat(c[i]):null) };
+  }).filter(Boolean);
+  if (parsed.length) { DB[sector]=parsed; if(currentSector===sector) renderAll(); alert(`${parsed.length}개 종목 적용 완료`); }
   else alert('데이터 형식을 확인해주세요.');
 }
 
@@ -527,10 +511,10 @@ function applyNews() {
   const raw = document.getElementById('news-input').value.trim();
   if (!raw) return;
   const parsed = raw.split('\n').filter(r=>r.trim()).map(row=>{
-    const cols = row.split('\t').map(c=>c.trim());
-    return { tag: cols[0]||'', title: cols[1]||'', date: cols[2]||'', url: cols[3]||'#' };
+    const c = row.split('\t').map(x=>x.trim());
+    return { tag:c[0]||'', title:c[1]||'', date:c[2]||'', url:c[3]||'#' };
   }).filter(n=>n.title);
-  if (parsed.length) { NEWS = parsed; renderNews(); alert(`${parsed.length}개 뉴스 적용 완료`); }
+  if (parsed.length) { NEWS=parsed; renderNews(); alert(`${parsed.length}개 뉴스 적용`); }
 }
 
 function applyDate() {
@@ -541,30 +525,24 @@ function applyDate() {
 function renderAll() { renderHeatmap(); renderBar(); renderBubble(); renderNews(); renderStats(); }
 
 // ══════════════════════════════════════════
-// ⑨ 초기화
+// ⑩ 초기화 + 배포 모드
 // ══════════════════════════════════════════
 const today = new Date();
 document.getElementById('update-date').textContent = today.toISOString().slice(0,10);
 document.getElementById('date-input').value = today.toISOString().slice(0,10);
 
-// ── 배포 모드 (URL에 ?mode=view 또는 ?view 가 있으면 편집 패널 숨김)
 const isViewMode = location.search.includes('view');
 const editorEl = document.getElementById('editor-panel');
 const modeBtn = document.getElementById('mode-toggle');
-if (isViewMode) {
-  editorEl.style.display = 'none';
-  modeBtn.textContent = '편집 모드';
-  modeBtn.title = '편집 패널 표시';
-} else {
-  modeBtn.textContent = '배포 모드';
-  modeBtn.title = '편집 패널 숨기기 (?mode=view)';
-}
-modeBtn.addEventListener('click', () => {
+editorEl.style.display = isViewMode ? 'none' : '';
+modeBtn.textContent = isViewMode ? '편집 모드' : '배포 모드';
+modeBtn.addEventListener('click', ()=>{
   const hidden = editorEl.style.display === 'none';
   editorEl.style.display = hidden ? '' : 'none';
   modeBtn.textContent = hidden ? '배포 모드' : '편집 모드';
 });
 
+renderFilterBar();
 renderAll();
 </script>
 </body>
